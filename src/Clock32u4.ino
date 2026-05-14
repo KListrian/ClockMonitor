@@ -138,9 +138,8 @@ void loop()
       buffer[idx] = '\0';
       if (idx == 0 || buffer[0] == 'P' || buffer[0] == 'p')
       {
-        Serial.print("Pulse @ ");
-        Serial.print(frequency);
-        Serial.println(" Hz");
+        Serial.print("Pulse at ");
+        Serial.println(frequency);
         startTimer(1);
       }
       else if (buffer[0] == 'R' || buffer[0] == 'r')
@@ -161,7 +160,7 @@ void loop()
         {
           Serial.print("Burst (");
           Serial.print(count);
-          Serial.print(") @ ");
+          Serial.print(") at ");
           Serial.println(frequency);
           startTimer(count);
         }
@@ -210,7 +209,7 @@ void loop()
       {
         running = true;
         startTimer(0);
-        Serial.print("Running @ ");
+        Serial.print("Running at ");
         Serial.println(frequency);
       }
       else if (buffer[0] == 'H' || buffer[0] == 'h')
