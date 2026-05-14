@@ -12,6 +12,8 @@ const int RESET_PIN = 8;  // Safe Reset Pin
 unsigned long frequency = 1000;
 uint8_t currentPrescalerBits = (1 << CS10);
 volatile int toggleCount = 0;
+unsigned long lastLedToggleMillis = 0; // For LED blinking
+const unsigned long LED_BLINK_INTERVAL_MS = 300;
 volatile bool isResetActive = false;
 volatile bool running = false;  // Tracks if continuous mode is active
 
@@ -54,6 +56,7 @@ void stopTimer()
 {
   TCCR1B &= ~((1 << CS12) | (1 << CS11) | (1 << CS10));
   TIMSK1 &= ~(1 << OCIE1A);
+  digitalWrite(LED_BUILTIN, LOW); // Turn off LED when stopping
 }
 
 void startTimer(int pulses = 0)
@@ -117,7 +120,9 @@ void setup()
 {
   pinMode(OC1A_PIN, OUTPUT);
   pinMode(RESET_PIN, OUTPUT);
+  pinMode(LED_BUILTIN, OUTPUT); // Initialize LED pin
   digitalWrite(RESET_PIN, HIGH);
+  digitalWrite(LED_BUILTIN, LOW); // Ensure LED is off initially
   Serial.begin(115200);
   while (!Serial)
     ;
@@ -140,6 +145,7 @@ void loop()
       {
         Serial.print("Pulse at ");
         Serial.println(frequency);
+        running = false; // Single pulse is not continuous run
         startTimer(1);
       }
       else if (buffer[0] == 'R' || buffer[0] == 'r')
@@ -162,6 +168,7 @@ void loop()
           Serial.print(count);
           Serial.print(") at ");
           Serial.println(frequency);
+          running = false; // Burst is not continuous run
           startTimer(count);
         }
       }
@@ -222,5 +229,20 @@ void loop()
     {
       buffer[idx++] = c;
     }
+  }
+
+  // LED blinking logic
+  if (running)
+  {
+    unsigned long currentMillis = millis();
+    if (currentMillis - lastLedToggleMillis >= LED_BLINK_INTERVAL_MS)
+    {
+      lastLedToggleMillis = currentMillis;
+      digitalWrite(LED_BUILTIN, !digitalRead(LED_BUILTIN)); // Toggle LED state
+    }
+  }
+  else if (digitalRead(LED_BUILTIN) == HIGH) // Ensure LED is off when not running
+  {
+    digitalWrite(LED_BUILTIN, LOW);
   }
 }
