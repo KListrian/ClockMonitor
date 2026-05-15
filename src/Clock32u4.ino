@@ -13,7 +13,7 @@ unsigned long frequency = 1000;
 uint8_t currentPrescalerBits = (1 << CS10);
 volatile int toggleCount = 0;
 unsigned long lastLedToggleMillis = 0; // For LED blinking
-const unsigned long LED_BLINK_INTERVAL_MS = 300;
+const unsigned long LED_BLINK_INTERVAL_MS = 30;
 volatile bool isResetActive = false;
 volatile bool running = false;  // Tracks if continuous mode is active
 
