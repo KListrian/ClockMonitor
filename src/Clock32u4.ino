@@ -202,8 +202,10 @@ void drawUi(const char* input)
   formatFrequency(freqText, sizeof(freqText), frequency);
   int pendingToggles = getToggleCountSnapshot();
 
-  // Använd cursor-home istället för att rensa hela skärmen för att undvika flimmer
-  Serial.print(F("\x1b[H"));
+  // Gå till hemposition (1,1) och rensa allt från markören och nedåt (Erase in Display).
+  // Detta rensar hela UI-ytan effektivt utan det kraftiga blink som \x1b[2J (Clear Screen) ger,
+  // och ser till att inga "skräptecken" blir kvar om ett meddelande blir kortare än det förra.
+  Serial.print(F("\x1b[H\x1b[J"));
   Serial.println(F("\x1b[1;36mClock32u4 ANSI Console V1.1\x1b[0m"));
   Serial.println(F("\x1b[90m----------------------------------------\x1b[0m"));
 
@@ -214,12 +216,10 @@ void drawUi(const char* input)
   Serial.print(F(" Reset   : Pin "));
   Serial.print(RESET_PIN);
   Serial.print(F(" "));
-  Serial.print(isResetActive ? F("\x1b[1;31mLOW\x1b[0m") : F("\x1b[32mHIGH\x1b[0m"));
-  Serial.println(F("\x1b[K")); // Rensa resten av raden
+  Serial.println(isResetActive ? F("\x1b[1;31mLOW\x1b[0m") : F("\x1b[32mHIGH\x1b[0m"));
 
   Serial.print(F(" State   : "));
-  Serial.print(running ? F("\x1b[1;32mRUNNING\x1b[0m") : F("\x1b[33mSTOPPED\x1b[0m"));
-  Serial.println(F("\x1b[K"));
+  Serial.println(running ? F("\x1b[1;32mRUNNING\x1b[0m") : F("\x1b[33mSTOPPED\x1b[0m"));
 
   Serial.print(F(" Freq    : \x1b[1m"));
   Serial.print(freqText);
@@ -234,8 +234,7 @@ void drawUi(const char* input)
 
   Serial.print(F(" Pending : "));
   Serial.print(pendingToggles / 2);
-  Serial.print(F(" cycle(s)"));
-  Serial.println(F("\x1b[K"));
+  Serial.println(F(" cycle(s)"));
 
   Serial.println(F("\x1b[90m----------------------------------------\x1b[0m"));
   Serial.println(F("\x1b[1mCommands\x1b[0m"));
@@ -245,12 +244,10 @@ void drawUi(const char* input)
   Serial.println();
 
   Serial.print(F("\x1b[1;37mStatus:\x1b[0m "));
-  Serial.print(statusMessage);
-  Serial.println(F("\x1b[K"));
+  Serial.println(statusMessage);
   Serial.println();
   Serial.print(F("\x1b[1;36m>\x1b[0m "));
   Serial.print(input);
-  Serial.print(F("\x1b[J")); // Rensa resten av skärmen under prompten
   uiDirty = false;
 }
 
@@ -369,19 +366,26 @@ void loop()
 {
   static char buffer[16];
   static uint8_t idx = 0;
+  static bool lastWasLineEnd = false; // För att hantera CRLF korrekt
 
   while (Serial.available())
   {
     char c = Serial.read();
     if (c == '\n' || c == '\r')
     {
-      buffer[idx] = '\0';
-      processCommand(buffer);
-      idx = 0;
-      buffer[0] = '\0';
+      // Kör bara kommandot en gång även om vi får både \r och \n
+      if (!lastWasLineEnd)
+      {
+        buffer[idx] = '\0';
+        processCommand(buffer);
+        idx = 0;
+        buffer[0] = '\0';
+      }
+      lastWasLineEnd = true;
     }
     else if (c == '\b' || c == 127)
     {
+      lastWasLineEnd = false;
       if (idx > 0)
       {
         idx--;
@@ -391,6 +395,7 @@ void loop()
     }
     else if (idx < sizeof(buffer) - 1)
     {
+      lastWasLineEnd = false;
       buffer[idx++] = c;
       buffer[idx] = '\0';
       Serial.print(c); // Echo tecknet lokalt
