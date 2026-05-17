@@ -366,26 +366,24 @@ void loop()
 {
   static char buffer[16];
   static uint8_t idx = 0;
-  static bool lastWasLineEnd = false; // För att hantera CRLF korrekt
+  static char lastChar = 0;
 
   while (Serial.available())
   {
     char c = Serial.read();
     if (c == '\n' || c == '\r')
     {
-      // Kör bara kommandot en gång även om vi får både \r och \n
-      if (!lastWasLineEnd)
+      // Handle CRLF by skipping \n if it immediately follows \r
+      if (!(c == '\n' && lastChar == '\r'))
       {
         buffer[idx] = '\0';
         processCommand(buffer);
         idx = 0;
         buffer[0] = '\0';
       }
-      lastWasLineEnd = true;
     }
     else if (c == '\b' || c == 127)
     {
-      lastWasLineEnd = false;
       if (idx > 0)
       {
         idx--;
@@ -395,11 +393,11 @@ void loop()
     }
     else if (idx < sizeof(buffer) - 1)
     {
-      lastWasLineEnd = false;
       buffer[idx++] = c;
       buffer[idx] = '\0';
       Serial.print(c); // Echo tecknet lokalt
     }
+    lastChar = c;
   }
 
   // LED blinking logic
