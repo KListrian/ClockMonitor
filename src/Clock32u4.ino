@@ -15,8 +15,11 @@ uint8_t currentPrescalerBits = (1 << CS10);
 uint16_t currentPrescalerValue = 1;
 uint16_t currentCompareValue = 0;
 volatile int toggleCount = 0;
-unsigned long lastLedToggleMillis = 0; // For LED blinking
-const unsigned long LED_BLINK_INTERVAL_MS = 30;
+unsigned long lastLedToggleMicros = 0; // For LED blinking
+const unsigned long LED_MIN_CLOCK_HZ = 1;
+const unsigned long LED_MAX_CLOCK_HZ = 2000000UL;
+const float LED_MIN_BLINK_HZ = 1.0f;
+const float LED_MAX_BLINK_HZ = 100.0f;
 volatile bool isResetActive = false;
 volatile bool running = false;  // Tracks if continuous mode is active
 char statusMessage[64] = "Ready";
@@ -76,6 +79,20 @@ void stopTimer()
   TCCR1B &= ~((1 << CS12) | (1 << CS11) | (1 << CS10));
   TIMSK1 &= ~(1 << OCIE1A);
   digitalWrite(LED_BUILTIN, LOW); // Turn off LED when stopping
+}
+
+unsigned long getLedToggleIntervalMicros()
+{
+  unsigned long clampedFrequency = frequency;
+  if (clampedFrequency < LED_MIN_CLOCK_HZ) clampedFrequency = LED_MIN_CLOCK_HZ;
+  if (clampedFrequency > LED_MAX_CLOCK_HZ) clampedFrequency = LED_MAX_CLOCK_HZ;
+
+  float position = (float)(clampedFrequency - LED_MIN_CLOCK_HZ) /
+                   (float)(LED_MAX_CLOCK_HZ - LED_MIN_CLOCK_HZ);
+  float blinkHz = LED_MIN_BLINK_HZ +
+                  (position * (LED_MAX_BLINK_HZ - LED_MIN_BLINK_HZ));
+
+  return (unsigned long)(500000.0f / blinkHz);
 }
 
 void startTimer(int pulses = 0, TimedAction action = ACTION_NONE)
@@ -186,7 +203,7 @@ void drawUi(const char* input)
   int pendingToggles = getToggleCountSnapshot();
 
   Serial.print(F("\x1b[2J\x1b[H"));
-  Serial.println(F("\x1b[1;36mClock32u4 ANSI Console\x1b[0m"));
+  Serial.println(F("\x1b[1;36mClock32u4 ANSI Console V1.1\x1b[0m"));
   Serial.println(F("\x1b[90m----------------------------------------\x1b[0m"));
 
   Serial.print(F(" Output  : \x1b[1mPin "));
@@ -377,10 +394,11 @@ void loop()
   // LED blinking logic
   if (running)
   {
-    unsigned long currentMillis = millis();
-    if (currentMillis - lastLedToggleMillis >= LED_BLINK_INTERVAL_MS)
+    unsigned long currentMicros = micros();
+    unsigned long ledToggleIntervalMicros = getLedToggleIntervalMicros();
+    if (currentMicros - lastLedToggleMicros >= ledToggleIntervalMicros)
     {
-      lastLedToggleMillis = currentMillis;
+      lastLedToggleMicros = currentMicros;
       digitalWrite(LED_BUILTIN, !digitalRead(LED_BUILTIN)); // Toggle LED state
     }
   }
