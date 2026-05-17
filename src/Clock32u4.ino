@@ -202,7 +202,8 @@ void drawUi(const char* input)
   formatFrequency(freqText, sizeof(freqText), frequency);
   int pendingToggles = getToggleCountSnapshot();
 
-  Serial.print(F("\x1b[2J\x1b[H"));
+  // Använd cursor-home istället för att rensa hela skärmen för att undvika flimmer
+  Serial.print(F("\x1b[H"));
   Serial.println(F("\x1b[1;36mClock32u4 ANSI Console V1.1\x1b[0m"));
   Serial.println(F("\x1b[90m----------------------------------------\x1b[0m"));
 
@@ -213,10 +214,12 @@ void drawUi(const char* input)
   Serial.print(F(" Reset   : Pin "));
   Serial.print(RESET_PIN);
   Serial.print(F(" "));
-  Serial.println(isResetActive ? F("\x1b[1;31mLOW\x1b[0m") : F("\x1b[32mHIGH\x1b[0m"));
+  Serial.print(isResetActive ? F("\x1b[1;31mLOW\x1b[0m") : F("\x1b[32mHIGH\x1b[0m"));
+  Serial.println(F("\x1b[K")); // Rensa resten av raden
 
   Serial.print(F(" State   : "));
-  Serial.println(running ? F("\x1b[1;32mRUNNING\x1b[0m") : F("\x1b[33mSTOPPED\x1b[0m"));
+  Serial.print(running ? F("\x1b[1;32mRUNNING\x1b[0m") : F("\x1b[33mSTOPPED\x1b[0m"));
+  Serial.println(F("\x1b[K"));
 
   Serial.print(F(" Freq    : \x1b[1m"));
   Serial.print(freqText);
@@ -231,7 +234,8 @@ void drawUi(const char* input)
 
   Serial.print(F(" Pending : "));
   Serial.print(pendingToggles / 2);
-  Serial.println(F(" cycle(s)"));
+  Serial.print(F(" cycle(s)"));
+  Serial.println(F("\x1b[K"));
 
   Serial.println(F("\x1b[90m----------------------------------------\x1b[0m"));
   Serial.println(F("\x1b[1mCommands\x1b[0m"));
@@ -241,10 +245,12 @@ void drawUi(const char* input)
   Serial.println();
 
   Serial.print(F("\x1b[1;37mStatus:\x1b[0m "));
-  Serial.println(statusMessage);
+  Serial.print(statusMessage);
+  Serial.println(F("\x1b[K"));
   Serial.println();
   Serial.print(F("\x1b[1;36m>\x1b[0m "));
   Serial.print(input);
+  Serial.print(F("\x1b[J")); // Rensa resten av skärmen under prompten
   uiDirty = false;
 }
 
@@ -380,14 +386,14 @@ void loop()
       {
         idx--;
         buffer[idx] = '\0';
-        uiDirty = true;
+        Serial.print(F("\b \b")); // Echo backspace lokalt istället för full redraw
       }
     }
     else if (idx < sizeof(buffer) - 1)
     {
       buffer[idx++] = c;
       buffer[idx] = '\0';
-      uiDirty = true;
+      Serial.print(c); // Echo tecknet lokalt
     }
   }
 
