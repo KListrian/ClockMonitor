@@ -24,5 +24,6 @@ void stopTimer();
 unsigned long getLedToggleIntervalMicros();
 void startTimer(int pulses = 0, TimedAction action = ACTION_NONE);
 void resetPinForCycles(int cycles);
+bool updateResetLedBlink();
 int getToggleCountSnapshot();
 TimedAction getCompletedTimedAction();

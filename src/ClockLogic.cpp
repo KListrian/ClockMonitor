@@ -9,10 +9,16 @@ const unsigned long LED_MIN_CLOCK_HZ = 1;
 const unsigned long LED_MAX_CLOCK_HZ = 2000000UL;
 const float LED_MIN_BLINK_HZ = 1.0f;
 const float LED_MAX_BLINK_HZ = 100.0f;
+const uint8_t RESET_LED_BLINKS = 3;
+const unsigned long RESET_LED_BLINK_INTERVAL_MS = 150;
 volatile bool isResetActive = false;
 volatile bool running = false;
 volatile TimedAction activeTimedAction = ACTION_NONE;
 volatile TimedAction completedTimedAction = ACTION_NONE;
+bool resetLedBlinkActive = false;
+bool resetLedBlinkState = false;
+uint8_t resetLedBlinkTransitionsRemaining = 0;
+unsigned long lastResetLedBlinkMillis = 0;
 
 void setupTimer(unsigned long freq)
 {
@@ -93,6 +99,12 @@ void startTimer(int pulses, TimedAction action)
 
 void resetPinForCycles(int cycles)
 {
+  resetLedBlinkActive = true;
+  resetLedBlinkState = true;
+  resetLedBlinkTransitionsRemaining = (RESET_LED_BLINKS * 2) - 1;
+  lastResetLedBlinkMillis = millis();
+  digitalWrite(LED_BUILTIN, HIGH);
+
   isResetActive = true;
   toggleCount = cycles * 2;
   activeTimedAction = ACTION_RESET;
@@ -130,6 +142,34 @@ ISR(TIMER1_COMPA_vect)
       activeTimedAction = ACTION_NONE;
     }
   }
+}
+
+bool updateResetLedBlink()
+{
+  if (!resetLedBlinkActive)
+  {
+    return false;
+  }
+
+  unsigned long currentMillis = millis();
+  if (currentMillis - lastResetLedBlinkMillis >= RESET_LED_BLINK_INTERVAL_MS)
+  {
+    lastResetLedBlinkMillis = currentMillis;
+    resetLedBlinkState = !resetLedBlinkState;
+    digitalWrite(LED_BUILTIN, resetLedBlinkState ? HIGH : LOW);
+
+    if (resetLedBlinkTransitionsRemaining > 0)
+    {
+      resetLedBlinkTransitionsRemaining--;
+    }
+
+    if (resetLedBlinkTransitionsRemaining == 0 && !resetLedBlinkState)
+    {
+      resetLedBlinkActive = false;
+    }
+  }
+
+  return resetLedBlinkActive;
 }
 
 int getToggleCountSnapshot()

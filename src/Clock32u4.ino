@@ -46,6 +46,11 @@ void loop()
     setStatus("Startup R10 sent");
   }
 
+  if (updateResetLedBlink())
+  {
+    return;
+  }
+
   if (serialMonitorMode)
   {
     runSerialMonitorMode();
