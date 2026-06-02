@@ -28,6 +28,7 @@ bool uiDirty = true;
 bool serialMonitorMode = false;
 char monitorInput[16];
 uint8_t monitorInputIdx = 0;
+bool monitorCommandActive = false;
 
 enum TimedAction : uint8_t
 {
@@ -261,11 +262,12 @@ void startSerialMonitorMode()
   Serial1.begin(SERIAL_MONITOR_BAUD);
   monitorInputIdx = 0;
   monitorInput[0] = '\0';
+  monitorCommandActive = false;
   Serial.print(F("\x1b[H\x1b[J"));
   Serial.println(F("\x1b[1;36mSerial Monitor Mode\x1b[0m"));
   Serial.println(F("\x1b[90m----------------------------------------\x1b[0m"));
   Serial.println(F("Forwarding USB Serial <-> pins 0(RX)/1(TX)."));
-  Serial.println(F("Type 32u4 and press Enter to return to the clock console."));
+  Serial.println(F("Type @32u4 and press Enter to return to the clock console."));
   Serial.println();
   serialMonitorMode = true;
 }
@@ -276,6 +278,7 @@ void returnToClockMode()
   Serial1.end();
   monitorInputIdx = 0;
   monitorInput[0] = '\0';
+  monitorCommandActive = false;
   setStatus("Returned from serial monitor mode");
 }
 
@@ -293,6 +296,7 @@ void forwardMonitorInput(char lineEnding = '\0')
 
   monitorInputIdx = 0;
   monitorInput[0] = '\0';
+  monitorCommandActive = false;
 }
 
 void runSerialMonitorMode()
@@ -300,11 +304,29 @@ void runSerialMonitorMode()
   while (Serial.available())
   {
     char c = Serial.read();
+
+    Serial.write(c);
+
+    if (!monitorCommandActive)
+    {
+      if (c == '@')
+      {
+        monitorCommandActive = true;
+        monitorInputIdx = 0;
+        monitorInput[monitorInputIdx++] = c;
+        monitorInput[monitorInputIdx] = '\0';
+      }
+      else
+      {
+        Serial1.write(c);
+      }
+      continue;
+    }
+
     if (c == '\n' || c == '\r')
     {
-      Serial.write(c);
       monitorInput[monitorInputIdx] = '\0';
-      if (strcmp(monitorInput, "32u4") == 0)
+      if (strcmp(monitorInput, "@32u4") == 0)
       {
         returnToClockMode();
         return;
@@ -313,13 +335,11 @@ void runSerialMonitorMode()
     }
     else if (monitorInputIdx < sizeof(monitorInput) - 1)
     {
-      Serial.write(c);
       monitorInput[monitorInputIdx++] = c;
       monitorInput[monitorInputIdx] = '\0';
     }
     else
     {
-      Serial.write(c);
       forwardMonitorInput();
       Serial1.write(c);
     }
