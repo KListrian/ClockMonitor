@@ -4,11 +4,12 @@
   OC1A Frequency Generator (ATmega32U4)
   Clock: Pin 9 | Reset: Pin 8
   ANSI terminal UI over Serial.
-  Commands: F[Hz], G(o), S(top), P(ulse), B[count], R[cycles], H(elp)
+  Commands: F[Hz], G(o), S(top), P(ulse), B[count], R[cycles], M(onitor), H(elp)
 */
 
 const int OC1A_PIN = 9;   // Clock Output
 const int RESET_PIN = 8;  // Safe Reset Pin
+const unsigned long SERIAL_MONITOR_BAUD = 115200;
 
 unsigned long frequency = 1000;
 uint8_t currentPrescalerBits = (1 << CS10);
@@ -24,6 +25,9 @@ volatile bool isResetActive = false;
 volatile bool running = false;  // Tracks if continuous mode is active
 char statusMessage[64] = "Ready";
 bool uiDirty = true;
+bool serialMonitorMode = false;
+char monitorInput[16];
+uint8_t monitorInputIdx = 0;
 
 enum TimedAction : uint8_t
 {
@@ -240,7 +244,8 @@ void drawUi(const char* input)
   Serial.println(F("\x1b[1mCommands\x1b[0m"));
   Serial.println(F("  G start    S stop     Enter/P pulse"));
   Serial.println(F("  F1000      2.5k       1m"));
-  Serial.println(F("  B10 burst  R4 reset   H redraw"));
+  Serial.println(F("  B10 burst  R4 reset   M serial monitor"));
+  Serial.println(F("  H redraw"));
   Serial.println();
 
   Serial.print(F("\x1b[1;37mStatus:\x1b[0m "));
@@ -249,6 +254,81 @@ void drawUi(const char* input)
   Serial.print(F("\x1b[1;36m>\x1b[0m "));
   Serial.print(input);
   uiDirty = false;
+}
+
+void startSerialMonitorMode()
+{
+  Serial1.begin(SERIAL_MONITOR_BAUD);
+  monitorInputIdx = 0;
+  monitorInput[0] = '\0';
+  Serial.print(F("\x1b[H\x1b[J"));
+  Serial.println(F("\x1b[1;36mSerial Monitor Mode\x1b[0m"));
+  Serial.println(F("\x1b[90m----------------------------------------\x1b[0m"));
+  Serial.println(F("Forwarding USB Serial <-> pins 0(RX)/1(TX)."));
+  Serial.println(F("Type 32u4 and press Enter to return to the clock console."));
+  Serial.println();
+  serialMonitorMode = true;
+}
+
+void returnToClockMode()
+{
+  serialMonitorMode = false;
+  Serial1.end();
+  monitorInputIdx = 0;
+  monitorInput[0] = '\0';
+  setStatus("Returned from serial monitor mode");
+}
+
+void forwardMonitorInput(char lineEnding = '\0')
+{
+  for (uint8_t i = 0; i < monitorInputIdx; i++)
+  {
+    Serial1.write(monitorInput[i]);
+  }
+
+  if (lineEnding != '\0')
+  {
+    Serial1.write(lineEnding);
+  }
+
+  monitorInputIdx = 0;
+  monitorInput[0] = '\0';
+}
+
+void runSerialMonitorMode()
+{
+  while (Serial.available())
+  {
+    char c = Serial.read();
+    if (c == '\n' || c == '\r')
+    {
+      Serial.write(c);
+      monitorInput[monitorInputIdx] = '\0';
+      if (strcmp(monitorInput, "32u4") == 0)
+      {
+        returnToClockMode();
+        return;
+      }
+      forwardMonitorInput(c);
+    }
+    else if (monitorInputIdx < sizeof(monitorInput) - 1)
+    {
+      Serial.write(c);
+      monitorInput[monitorInputIdx++] = c;
+      monitorInput[monitorInputIdx] = '\0';
+    }
+    else
+    {
+      Serial.write(c);
+      forwardMonitorInput();
+      Serial1.write(c);
+    }
+  }
+
+  while (Serial1.available())
+  {
+    Serial.write(Serial1.read());
+  }
 }
 
 void processCommand(char* buffer)
@@ -342,9 +422,13 @@ void processCommand(char* buffer)
   {
     printHelp();
   }
+  else if (buffer[0] == 'M' || buffer[0] == 'm')
+  {
+    startSerialMonitorMode();
+  }
   else
   {
-    setStatus("Unknown command. Try G, S, F1000, B10, R4, P, or H");
+    setStatus("Unknown command. Try G, S, F1000, B10, R4, P, M, or H");
   }
 }
 
@@ -367,6 +451,12 @@ void loop()
   static char buffer[16];
   static uint8_t idx = 0;
   static char lastChar = 0;
+
+  if (serialMonitorMode)
+  {
+    runSerialMonitorMode();
+    return;
+  }
 
   while (Serial.available())
   {
