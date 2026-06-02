@@ -20,7 +20,7 @@ void startSerialMonitorMode()
   Serial.println(F("\x1b[1;36mSerial Monitor Mode\x1b[0m"));
   Serial.println(F("\x1b[90m----------------------------------------\x1b[0m"));
   Serial.println(F("Forwarding USB Serial <-> pins 0(RX)/1(TX)."));
-  Serial.println(F("Commands: @monitor returns to clock console, @reset sends R10."));
+  Serial.println(F("Commands: @clock returns to clock console, @reset sends R10."));
   Serial.println();
   serialMonitorMode = true;
 }
@@ -79,7 +79,7 @@ void runSerialMonitorMode()
     {
       Serial.write(c);
       monitorInput[monitorInputIdx] = '\0';
-      if (strcmp(monitorInput, "@monitor") == 0)
+      if (strcmp(monitorInput, "@clock") == 0)
       {
         returnToClockMode();
         return;
