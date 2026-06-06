@@ -71,6 +71,7 @@ void runSerialMonitorMode()
       else
       {
         Serial1.write(c);
+        if (c=='\r') Serial1.write(10);
       }
       continue;
     }
@@ -78,6 +79,7 @@ void runSerialMonitorMode()
     if (c == '\n' || c == '\r')
     {
       Serial.write(c);
+      
       monitorInput[monitorInputIdx] = '\0';
       if (strcmp(monitorInput, "@clock") == 0)
       {
@@ -87,8 +89,7 @@ void runSerialMonitorMode()
       if (strcmp(monitorInput, "@reset") == 0)
       {
         resetPinForCycles(10);
-        setStatus("Monitor @reset sent R10");
-        Serial.print(F("\r\n"));
+        Serial.write(10);                       // LF is enoug since CR is sent viwth Serial.write(c) above
         monitorInputIdx = 0;
         monitorInput[0] = '\0';
         monitorCommandActive = false;
