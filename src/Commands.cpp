@@ -5,7 +5,6 @@
 #include "ClockLogic.h"
 #include "ConsoleUi.h"
 #include "SerialBridge.h"
-#include "C64Mode.h"
 
 void processCommand(char* buffer)
 {
@@ -100,10 +99,6 @@ void processCommand(char* buffer)
   else if (buffer[0] == 'M' || buffer[0] == 'm')
   {
     startSerialMonitorMode();
-  }
-  else if (buffer[0] == 'T' || buffer[0] == 't')
-  {
-    runC64TextMode();
   }
   else
   {
