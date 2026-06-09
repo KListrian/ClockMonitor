@@ -39,7 +39,7 @@ void drawUi(const char* input)
   formatFrequency(freqText, sizeof(freqText), frequency);
   int pendingToggles = getToggleCountSnapshot();
 
-  Serial.print(F("\x1b[H\x1b[J"));
+  Serial.print(F("\x1b[H\x1b[J\x1b[?25h"));
   Serial.println(F("\x1b[1;36mClock32u4 ANSI Console V1.1\x1b[0m"));
   Serial.println(F("\x1b[90m----------------------------------------\x1b[0m"));
 
