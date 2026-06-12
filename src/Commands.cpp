@@ -8,13 +8,20 @@
 
 void processCommand(char* buffer)
 {
-  if (buffer[0] == '\0' || buffer[0] == 'P' || buffer[0] == 'p')
+  if (buffer[0] == '\0') // Only Enter (empty command)
   {
-    running = false;
-    startTimer(1, ACTION_PULSE);
-    snprintf(statusMessage, sizeof(statusMessage), "Pulse at %lu Hz", frequency);
-    uiDirty = true;
+    if (!running) // Pulse only if the clock is stopped
+    {
+      startTimer(1, ACTION_PULSE);
+      snprintf(statusMessage, sizeof(statusMessage), "Pulse at %lu Hz", frequency);
+      uiDirty = true;
+    }
+    else
+    {
+      uiDirty = true; // Redraw screen if Enter is pressed while running
+    }
   }
+  // Removed 'P'/'p' as a single pulse command. If clock is running and Enter is pressed, nothing happens.
   else if (buffer[0] == 'R' || buffer[0] == 'r')
   {
     int cycles = atoi(buffer + 1);
