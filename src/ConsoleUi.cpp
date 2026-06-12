@@ -73,9 +73,9 @@ void drawUi(const char* input)
 
   Serial.println(F("\x1b[90m----------------------------------------\x1b[0m"));
   Serial.println(F("\x1b[1mCommands\x1b[0m"));
-  Serial.println(F("  G start    S stop     Enter/P pulse"));
-  Serial.println(F("  F1000      2.5k       1m")); // This line seems to be a typo in the original, should be F1000, F2.5k, F1m
-  Serial.println(F("  B10 burst  R4 reset   M serial monitor"));
+  Serial.println(F("  G start    S stop     Enter pulse"));
+  Serial.println(F("  F1000      2.5k       1m"));
+  Serial.println(F("  B10 burst  R4 reset   M monitor"));
   Serial.println(F("  H redraw"));
   Serial.println();
 
