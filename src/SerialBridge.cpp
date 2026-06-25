@@ -54,3 +54,43 @@ void runSerialMonitorMode()
     Serial.write(Serial1.read());
   }
 }
+
+void runC64Mode()
+{
+  Serial1.begin(SERIAL_MONITOR_BAUD);
+  Serial.print(F("\x1b[H\x1b[J"));
+  Serial.println(F("\x1b[1;36mC64 Monitor\x1b[0m"));
+
+  while (1)
+  {
+    while (Serial.available())
+    {
+      char c = Serial.read();
+
+      if (c == 3)               // Ctrl+C
+      {
+        returnToClockMode();
+        return;
+      }
+      else if (c == 18)         // Ctrl+R
+      {
+        resetPinForCycles(10);
+      }
+      else
+      {
+        Serial1.write(c);
+      }
+    }
+
+    Serial.print(F("\x1b[H\x1b[?25l"));
+    for (int l = 0; l < 25; l++)
+    {
+        for (int c = 0; c < 40; c++)
+        {
+            Serial.write(Serial1.read());
+        }
+        Serial.write('\n');
+        Serial.write('\r');
+    }
+  }
+}

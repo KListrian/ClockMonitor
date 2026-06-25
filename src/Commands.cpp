@@ -107,8 +107,12 @@ void processCommand(char* buffer)
   {
     startSerialMonitorMode();
   }
+  else if (buffer[0] == 'C' || buffer[0] == 'c')
+  {
+    runC64Mode();
+  }
   else
   {
-    setStatus("Unknown command. Try G, S, F1000, B10, R4, P, M, or H");
+    setStatus("Unknown, try G, S, F1000, B10, R4, P, M, or H");
   }
 }
