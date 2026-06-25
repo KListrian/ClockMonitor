@@ -76,7 +76,7 @@ void drawUi(const char* input)
   Serial.println(F("  G start    S stop     Enter pulse"));
   Serial.println(F("  F1000      2.5k       1m"));
   Serial.println(F("  B10 burst  R4 reset"));
-  Serial.println(F("  M monitor  C64 mode"));
+  Serial.println(F("  M monitor  C C64 mode"));
   Serial.println(F("  H help"));
   Serial.println();
 
