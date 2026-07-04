@@ -39,8 +39,9 @@ void runSerialMonitorMode()
     }
     else if (c == 18) // Ctrl+R
     {
+      Serial.println(F("R10 sent to reset 6502 from monitor"));
+      delay(400);
       resetPinForCycles(10);
-      Serial.println(F("\r\nR10 sent to reset 6502 from monitor"));
     }
     else
     {
@@ -59,7 +60,9 @@ void runC64Mode()
 {
   Serial1.begin(SERIAL_MONITOR_BAUD);
   Serial.print(F("\x1b[H\x1b[J"));
-  Serial.println(F("\x1b[1;36mC64 Monitor\x1b[0m"));
+//  Serial.println(F("\x1b[1;36mC64 Monitor\x1b[0m"));
+
+  int charCount = 0;
 
   while (1)
   {
@@ -82,15 +85,12 @@ void runC64Mode()
       }
     }
 
-    Serial.print(F("\x1b[H\x1b[?25l"));
-    for (int l = 0; l < 25; l++)
+    charCount = 0;
+    while (Serial1.available() && (charCount < 1000) )
     {
-        for (int c = 0; c < 40; c++)
-        {
-            Serial.write(Serial1.read());
-        }
-        Serial.write('\n');
-        Serial.write('\r');
+      char ch = Serial1.read();
+      Serial.write(ch);
+      charCount++;
     }
   }
 }
