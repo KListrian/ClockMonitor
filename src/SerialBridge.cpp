@@ -13,8 +13,9 @@ void startSerialMonitorMode()
   Serial.print(F("\x1b[H\x1b[J"));
   Serial.println(F("\x1b[1;36mSerial Monitor\x1b[0m"));
   Serial.println(F("\x1b[90m----------------------------------------\x1b[0m"));
-  Serial.println(F("USB Serial <-> pins 0(RX)/1(TX)."));
-  Serial.println(F("Ctrl+C returns to clock, Ctrl+R resets 6502."));
+  Serial.println(F("USB Serial <-> pins 0(RX)/1(TX)"));
+  Serial.println(F("Ctrl+C returns to clock"));
+  Serial.println(F("Ctrl+R resets 6502"));
   Serial.println();
   serialMonitorMode = true;
 }
