@@ -3,7 +3,8 @@
 #include "ClockLogic.h"
 #include "ConsoleUi.h"
 
-const unsigned long SERIAL_MONITOR_BAUD = 115200;
+// const unsigned long SERIAL_MONITOR_BAUD = 115200;
+const unsigned long SERIAL_MONITOR_BAUD = 115200*2;
 
 bool serialMonitorMode = false;
 
