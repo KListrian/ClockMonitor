@@ -3,14 +3,66 @@
 #include "ClockLogic.h"
 #include "ConsoleUi.h"
 
-// const unsigned long SERIAL_MONITOR_BAUD = 115200;
-const unsigned long SERIAL_MONITOR_BAUD = 115200*2;
+const unsigned long SERIAL_MONITOR_BAUD = 115200;
+const unsigned long HALF_DUPLEX_TURNAROUND_US = 200;
+const uint8_t USB_TO_TARGET_BUFFER_SIZE = 64;
 
 bool serialMonitorMode = false;
+
+static char usbToTargetBuffer[USB_TO_TARGET_BUFFER_SIZE];
+static uint8_t usbToTargetHead = 0;
+static uint8_t usbToTargetTail = 0;
+static unsigned long lastTargetReceiveMicros = 0;
+
+static bool queueUsbToTarget(char c)
+{
+  uint8_t nextHead = (usbToTargetHead + 1) % USB_TO_TARGET_BUFFER_SIZE;
+  if (nextHead == usbToTargetTail)
+  {
+    return false;
+  }
+
+  usbToTargetBuffer[usbToTargetHead] = c;
+  usbToTargetHead = nextHead;
+  return true;
+}
+
+static bool targetCanTransmit()
+{
+  return usbToTargetHead != usbToTargetTail &&
+         !Serial1.available() &&
+         micros() - lastTargetReceiveMicros >= HALF_DUPLEX_TURNAROUND_US;
+}
+
+static void forwardTargetToUsb()
+{
+  while (Serial1.available())
+  {
+    Serial.write(Serial1.read());
+    lastTargetReceiveMicros = micros();
+  }
+}
+
+static void forwardQueuedUsbToTarget()
+{
+  if (!targetCanTransmit())
+  {
+    return;
+  }
+
+  // Send one byte, then wait for the UART to be physically idle before
+  // allowing the target to take the half-duplex link back.
+  Serial1.write(usbToTargetBuffer[usbToTargetTail]);
+  usbToTargetTail = (usbToTargetTail + 1) % USB_TO_TARGET_BUFFER_SIZE;
+  Serial1.flush();
+}
 
 void startSerialMonitorMode()
 {
   Serial1.begin(SERIAL_MONITOR_BAUD);
+  usbToTargetHead = 0;
+  usbToTargetTail = 0;
+  lastTargetReceiveMicros = micros();
   Serial.print(F("\x1b[H\x1b[J"));
   Serial.println(F("\x1b[1;36mSerial Monitor\x1b[0m"));
   Serial.println(F("\x1b[90m----------------------------------------\x1b[0m"));
@@ -47,15 +99,13 @@ void runSerialMonitorMode()
     }
     else
     {
-      Serial1.write(c);
-      if (c == '\r') Serial1.write(10);
+      queueUsbToTarget(c);
+      if (c == '\r') queueUsbToTarget(10);
     }
   }
 
-  while (Serial1.available())
-  {
-    Serial.write(Serial1.read());
-  }
+  forwardTargetToUsb();
+  forwardQueuedUsbToTarget();
 }
 
 void runC64Mode()
