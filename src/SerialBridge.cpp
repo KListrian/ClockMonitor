@@ -3,7 +3,8 @@
 #include "ClockLogic.h"
 #include "ConsoleUi.h"
 
-const unsigned long SERIAL_MONITOR_BAUD = 115200;
+//const unsigned long SERIAL_MONITOR_BAUD = 115200;
+const unsigned long SERIAL_MONITOR_BAUD = 200000;
 const unsigned long HALF_DUPLEX_TURNAROUND_US = 200;
 const uint8_t USB_TO_TARGET_BUFFER_SIZE = 64;
 
