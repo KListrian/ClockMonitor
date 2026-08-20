@@ -14,6 +14,8 @@ static char usbToTargetBuffer[USB_TO_TARGET_BUFFER_SIZE];
 static uint8_t usbToTargetHead = 0;
 static uint8_t usbToTargetTail = 0;
 static unsigned long lastTargetReceiveMicros = 0;
+static bool echoPending = false;
+static char expectedEcho = 0;
 
 static bool queueUsbToTarget(char c)
 {
@@ -39,8 +41,17 @@ static void forwardTargetToUsb()
 {
   while (Serial1.available())
   {
-    Serial.write(Serial1.read());
+    char c = Serial1.read();
     lastTargetReceiveMicros = micros();
+
+    if (echoPending && c == expectedEcho)
+    {
+      echoPending = false;
+      continue;
+    }
+
+    echoPending = false;
+    Serial.write(c);
   }
 }
 
@@ -53,7 +64,9 @@ static void forwardQueuedUsbToTarget()
 
   // Send one byte, then wait for the UART to be physically idle before
   // allowing the target to take the half-duplex link back.
-  Serial1.write(usbToTargetBuffer[usbToTargetTail]);
+  expectedEcho = usbToTargetBuffer[usbToTargetTail];
+  echoPending = true;
+  Serial1.write(expectedEcho);
   usbToTargetTail = (usbToTargetTail + 1) % USB_TO_TARGET_BUFFER_SIZE;
   Serial1.flush();
 }
@@ -63,6 +76,7 @@ void startSerialMonitorMode()
   Serial1.begin(SERIAL_MONITOR_BAUD);
   usbToTargetHead = 0;
   usbToTargetTail = 0;
+  echoPending = false;
   lastTargetReceiveMicros = micros();
   Serial.print(F("\x1b[H\x1b[J"));
   Serial.print(F("\x1b[1;36mSerial Monitor\x1b[0m\r"));
