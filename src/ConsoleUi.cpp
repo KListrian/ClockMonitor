@@ -51,10 +51,10 @@ void drawUi(const char* input)
   Serial.print(F(" Reset   : Pin "));
   Serial.print(RESET_PIN);
   Serial.print(F(" "));
-  Serial.print(isResetActive ? F("\x1b[1;31mLOW\x1b[0m") : F("\x1b[32mHIGH\x1b[0m\r"));
+  Serial.print(isResetActive ? F("\x1b[1;31mLOW\x1b[0m\r") : F("\x1b[32mHIGH\x1b[0m\r"));
 
   Serial.print(F(" State   : "));
-  Serial.print(running ? F("\x1b[1;32mRUNNING\x1b[0m") : F("\x1b[33mSTOPPED\x1b[0m\r"));
+  Serial.print(running ? F("\x1b[1;32mRUNNING\x1b[0m\r") : F("\x1b[33mSTOPPED\x1b[0m\r"));
 
   Serial.print(F(" Freq    : \x1b[1m"));
   Serial.print(freqText);
