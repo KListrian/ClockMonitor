@@ -115,7 +115,6 @@ void runSerialMonitorMode()
     else
     {
       queueUsbToTarget(c);
-//      if (c == '\r') queueUsbToTarget(10);
     }
   }
 

@@ -109,6 +109,6 @@ void processCommand(char* buffer)
   }
   else
   {
-    setStatus("Unknown, try G, S, F1000, B10, R4, P, M, or H");
+    setStatus("Unknown, try G, S, F1000, B10, R4, M, or H");
   }
 }
