@@ -109,7 +109,7 @@ void runSerialMonitorMode()
     else if (c == 18) // Ctrl+R
     {
       Serial.print(F("R10 sent to reset 6502 from monitor\r"));
-      delay(400);
+      delay(300);
       resetPinForCycles(10);
     }
     else
