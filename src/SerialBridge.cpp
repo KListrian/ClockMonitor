@@ -16,6 +16,9 @@ static uint8_t usbToTargetTail = 0;
 static unsigned long lastTargetReceiveMicros = 0;
 static bool echoPending = false;
 static char expectedEcho = 0;
+// A terminal Enter is sent to the target as CR.  Some targets echo it as
+// CR+LF, so suppress the LF immediately following the echoed CR as well.
+static bool echoedCarriageReturnPendingLf = false;
 
 static bool queueUsbToTarget(char c)
 {
@@ -47,10 +50,21 @@ static void forwardTargetToUsb()
     if (echoPending && c == expectedEcho)
     {
       echoPending = false;
+      echoedCarriageReturnPendingLf = (expectedEcho == '\r');
       continue;
     }
 
     echoPending = false;
+
+    if (echoedCarriageReturnPendingLf)
+    {
+      echoedCarriageReturnPendingLf = false;
+      if (/*c == '\n' || */c == '\r')
+      {
+        continue;
+      }
+    }
+
     Serial.write(c);
   }
 }
@@ -77,6 +91,7 @@ void startSerialMonitorMode()
   usbToTargetHead = 0;
   usbToTargetTail = 0;
   echoPending = false;
+  echoedCarriageReturnPendingLf = false;
   lastTargetReceiveMicros = micros();
   Serial.print(F("\x1b[H\x1b[J"));
   Serial.print(F("\x1b[1;36mSerial Monitor\x1b[0m\r"));
@@ -108,8 +123,8 @@ void runSerialMonitorMode()
     }
     else if (c == 18) // Ctrl+R
     {
-      Serial.print(F("R10 sent to reset 6502 from monitor\r"));
-      delay(300);
+      Serial.print(F("Reset 10 cycles sent to 6502 from monitor\r"));
+      delay(250);
       resetPinForCycles(10);
     }
     else
