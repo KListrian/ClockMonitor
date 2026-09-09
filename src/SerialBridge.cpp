@@ -94,12 +94,12 @@ void startSerialMonitorMode()
   echoedCarriageReturnPendingLf = false;
   lastTargetReceiveMicros = micros();
   Serial.print(F("\x1b[H\x1b[J"));
-  Serial.print(F("\x1b[1;36mSerial Monitor\x1b[0m\r"));
-  Serial.print(F("\x1b[90m----------------------------------------\x1b[0m\r"));
-  Serial.print(F("USB Serial <-> pins 0(RX)/1(TX)\r"));
-  Serial.print(F("Ctrl+C returns to clock\r"));
-  Serial.print(F("Ctrl+R resets 6502\r"));
-  Serial.print(F("\r"));
+  Serial.print(F("\x1b[1;36mSerial Monitor\x1b[0m\r\n"));
+  Serial.print(F("\x1b[90m-------------------------------\x1b[0m\r\n"));
+  Serial.print(F("USB Serial <-> pins 0(RX)/1(TX)\r\n"));
+  Serial.print(F("Ctrl+Z returns to clock\r\n"));
+  Serial.print(F("Ctrl+R resets 6502\r\n"));
+  Serial.print(F("\r\n"));
   serialMonitorMode = true;
 }
 
@@ -116,15 +116,15 @@ void runSerialMonitorMode()
   {
     char c = Serial.read();
 
-    if (c == 3) // Ctrl+C
+    if (c == 26) // Ctrl+C
     {
       returnToClockMode();
       return;
     }
     else if (c == 18) // Ctrl+R
     {
-      Serial.print(F("Reset 10 cycles sent to 6502 from monitor\r"));
-      delay(250);
+      Serial.print(F("Reset 10 cycles sent to 6502 from monitor\r\n"));
+      delay(200);
       resetPinForCycles(10);
     }
     else

@@ -41,47 +41,47 @@ void drawUi(const char* input)
 
   // Hide cursor during draw to prevent flickering
   Serial.print(F("\x1b[H\x1b[J\x1b[?25l"));
-  Serial.print(F("\x1b[1;36mClock32u4 and ANSI Console V1.2\x1b[0m\r"));
-  Serial.print(F("\x1b[90m----------------------------------------\x1b[0m\r"));
+  Serial.print(F("\x1b[1;36mClock32u4 and ANSI Console V1.2\x1b[0m\r\n"));
+  Serial.print(F("\x1b[90m----------------------------------------\x1b[0m\r\n"));
 
   Serial.print(F(" Output  : \x1b[1mPin "));
   Serial.print(OC1A_PIN);
-  Serial.print(F("\x1b[0m OC1A\r"));
+  Serial.print(F("\x1b[0m OC1A\r\n"));
 
   Serial.print(F(" Reset   : Pin "));
   Serial.print(RESET_PIN);
   Serial.print(F(" "));
-  Serial.print(isResetActive ? F("\x1b[1;31mLOW\x1b[0m\r") : F("\x1b[32mHIGH\x1b[0m\r"));
+  Serial.print(isResetActive ? F("\x1b[1;31mLOW\x1b[0m\r\n") : F("\x1b[32mHIGH\x1b[0m\r\n"));
 
   Serial.print(F(" State   : "));
-  Serial.print(running ? F("\x1b[1;32mRUNNING\x1b[0m\r") : F("\x1b[33mSTOPPED\x1b[0m\r"));
+  Serial.print(running ? F("\x1b[1;32mRUNNING\x1b[0m\r\n") : F("\x1b[33mSTOPPED\x1b[0m\r\n"));
 
   Serial.print(F(" Freq    : \x1b[1m"));
   Serial.print(freqText);
   Serial.print(F("\x1b[0m  ("));
   Serial.print(frequency);
-  Serial.print(F(" Hz)\r"));
+  Serial.print(F(" Hz)\r\n"));
 
   Serial.print(F(" Timer   : OCR1A="));
   Serial.print(currentCompareValue);
   Serial.print(F(" prescaler="));
   Serial.print(currentPrescalerValue);
-  Serial.print(F("\r"));
+  Serial.print(F("\r\n"));
 
   Serial.print(F(" Pending : "));
   Serial.print(pendingToggles / 2);
-  Serial.print(F(" cycle(s)\r"));
+  Serial.print(F(" cycle(s)\r\n"));
 
-  Serial.print(F("\x1b[90m----------------------------------------\x1b[0m\r"));
-  Serial.print(F("\x1b[1mCommands\x1b[0m\r"));
-  Serial.print(F("  G start    S stop     Enter pulse\r"));
-  Serial.print(F("  F1000      2.5k       1m\r"));
-  Serial.print(F("  B10 burst  R4 reset\r"));
-  Serial.print(F("  M monitor  H help\r\r"));
+  Serial.print(F("\x1b[90m----------------------------------------\x1b[0m\r\n"));
+  Serial.print(F("\x1b[1mCommands\x1b[0m\r\n"));
+  Serial.print(F("  G start    S stop     Enter pulse\r\n"));
+  Serial.print(F("  F1000      2.5k       1m\r\n"));
+  Serial.print(F("  B10 burst  R4 reset\r\n"));
+  Serial.print(F("  M monitor  H help\r\n\r\n"));
 
   Serial.print(F("\x1b[1;37mStatus:\x1b[0m "));
   Serial.print(statusMessage);
-  Serial.print("\r\r");
+  Serial.print("\r\n\r\n");
   Serial.print(F("\x1b[1;36m>\x1b[0m "));
   Serial.print(input);
 
