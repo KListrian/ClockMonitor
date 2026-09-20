@@ -124,7 +124,7 @@ void runSerialMonitorMode()
     else if (c == 18) // Ctrl+R
     {
       Serial.print(F("Reset 10 cycles sent to 6502 from monitor\r\n"));
-      delay(200);
+      delay(120);
       resetPinForCycles(10);
     }
     else
