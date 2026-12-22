@@ -116,7 +116,7 @@ void runSerialMonitorMode()
   {
     char c = Serial.read();
 
-    if (c == 26) // Ctrl+C
+    if (c == 26) // Ctrl+Z
     {
       returnToClockMode();
       return;
