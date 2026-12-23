@@ -65,7 +65,7 @@ tills det finns plats igen.
 `Ctrl+Z` lämnar monitorläget och återgår till klockkonsolen. `Ctrl+R` skickar
 omedelbart en resetsekvens på 10 cykler till 6502-målutrustningen.
 
-Om monitorläget startas med `M C` konverteras alla små bokstäver från USB till
+Om monitorläget startas med `MU` konverteras alla små bokstäver från USB till
 versaler innan de skickas till målutrustningen. Data från målutrustningen till
 USB påverkas inte.
 
