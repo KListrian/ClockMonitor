@@ -39,6 +39,30 @@ Skicka ett kommando följt av Enter:
 
 I seriellt monitorläge används **200000 baud** mot målutrustningen. `Ctrl+Z` återgår till klockkonsolen och `Ctrl+R` skickar en resetsekvens på 10 cykler.
 
+## Så fungerar SerialBridge
+
+`SerialBridge.cpp` kopplar USB-serieporten (`Serial`) till målutrustningens serieport
+på pinnar 0 (RX) och 1 (TX), som använder `Serial1` med **200000 baud**. När
+seriell monitor startas rensas USB-konsolen, en rubrik visas och en intern
+ringbuffer på 63 tecken börjar ta emot data från USB.
+
+I varje varv av huvudloopen händer följande:
+
+1. Tecken från USB läggs i ringbufferten och skickas därefter vidare till
+   målutrustningen, ett tecken i taget.
+2. Tecken som kommer från målutrustningen skrivs direkt till USB-konsolen.
+3. Innan nästa tecken skickas väntar bryggan tills `Serial1` är ledig och tills
+   målutrustningen varit tyst i minst 200 mikrosekunder. Det ger målutrustningen
+   möjlighet att använda den halvt duplexa förbindelsen.
+
+Bryggan filtrerar bort det första ekot av varje skickat tecken. Om ett Enter
+ekas som CR följt av CR tas även det extra CR-tecknet bort, så att konsolen inte
+visar dubbla radbrytningar. Om ringbufferten är full ignoreras nya USB-tecken
+tills det finns plats igen.
+
+`Ctrl+Z` lämnar monitorläget och återgår till klockkonsolen. `Ctrl+R` skickar
+omedelbart en resetsekvens på 10 cykler till 6502-målutrustningen.
+
 ## Källkod
 
 Huvudkoden finns i `src/`. `ClockLogic.*` hanterar timer och reset, `Commands.*` tolkar kommandon, `ConsoleUi.*` ritar konsolen och `SerialBridge.*` implementerar seriell monitorering.
