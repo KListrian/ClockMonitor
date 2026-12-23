@@ -36,6 +36,7 @@ Skicka ett kommando följt av Enter:
 | Enter | Skicka en puls när klockan står still |  |
 | `M` | Öppna seriell monitor | `M` |
 | `M C` | Öppna seriell monitor och konvertera `a-z` till `A-Z` mot målutrustningen | `M C` |
+| `LF` | Växla firmware-motsvarighet till PuTTY “Implicit LF in every CR” | `LF` |
 | `H` | Visa hjälp | `H` |
 
 I seriellt monitorläge används **200000 baud** mot målutrustningen. `Ctrl+Z` återgår till klockkonsolen och `Ctrl+R` skickar en resetsekvens på 10 cykler.
@@ -67,6 +68,14 @@ omedelbart en resetsekvens på 10 cykler till 6502-målutrustningen.
 Om monitorläget startas med `M C` konverteras alla små bokstäver från USB till
 versaler innan de skickas till målutrustningen. Data från målutrustningen till
 USB påverkas inte.
+
+Kommandot `LF` växlar firmware-motsvarigheten till PuTTY-inställningen
+“Implicit LF in every CR”. När läget är aktivt skickas ett extra LF (`\n`) efter
+varje CR (`\r`) från målutrustningen till PuTTY. Om målutrustningen redan
+skickar CR+LF filtreras det befintliga LF-tecknet bort för att undvika dubbla
+radbrytningar. Aktuellt läge visas när serial monitor startas.
+
+PuTTYs egen checkbox ändras inte av kommandot; inställningen är lokal i PuTTY.
 
 ## Källkod
 

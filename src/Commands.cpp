@@ -103,6 +103,13 @@ void processCommand(char* buffer)
   {
     printHelp();
   }
+  else if ((buffer[0] == 'L' || buffer[0] == 'l') &&
+           (buffer[1] == 'F' || buffer[1] == 'f') &&
+           buffer[2] == '\0')
+  {
+    bool implicitLfEnabled = toggleImplicitLfInEveryCr();
+    setStatus(implicitLfEnabled ? "Implicit LF in every CR enabled" : "Implicit LF in every CR disabled");
+  }
   else if (buffer[0] == 'M' || buffer[0] == 'm')
   {
     bool convertToUppercase = buffer[1] == ' ' &&
@@ -111,6 +118,6 @@ void processCommand(char* buffer)
   }
   else
   {
-    setStatus("Unknown, try G, S, F1000, B10, R4, M, M C, or H");
+    setStatus("Unknown, try G, S, F1000, B10, R4, M, M C, LF, or H");
   }
 }

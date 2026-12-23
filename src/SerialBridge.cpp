@@ -10,6 +10,8 @@ const uint8_t USB_TO_TARGET_BUFFER_SIZE = 64;
 
 bool serialMonitorMode = false;
 static bool uppercaseMode = false;
+static bool implicitLfInEveryCr = false;
+static bool suppressNextTargetLf = false;
 
 static char usbToTargetBuffer[USB_TO_TARGET_BUFFER_SIZE];
 static uint8_t usbToTargetHead = 0;
@@ -17,8 +19,8 @@ static uint8_t usbToTargetTail = 0;
 static unsigned long lastTargetReceiveMicros = 0;
 static bool echoPending = false;
 static char expectedEcho = 0;
-// A terminal Enter is sent to the target as CR.  Some targets echo it as
-// CR+LF, so suppress the LF immediately following the echoed CR as well.
+// A terminal Enter is sent to the target as CR. Some targets echo it as
+// CR+LF, so suppress the second CR from the echo.
 static bool echoedCarriageReturnPendingLf = false;
 
 static bool queueUsbToTarget(char c)
@@ -65,13 +67,25 @@ static void forwardTargetToUsb()
     if (echoedCarriageReturnPendingLf)
     {
       echoedCarriageReturnPendingLf = false;
-      if (/*c == '\n' || */c == '\r')
+      if (c == '\r')
       {
         continue;
       }
     }
 
+    if (suppressNextTargetLf && c == '\n')
+    {
+      suppressNextTargetLf = false;
+      continue;
+    }
+
+    suppressNextTargetLf = false;
     Serial.write(c);
+    if (implicitLfInEveryCr && c == '\r')
+    {
+      Serial.write('\n');
+      suppressNextTargetLf = true;
+    }
   }
 }
 
@@ -99,6 +113,7 @@ void startSerialMonitorMode(bool convertToUppercase)
   usbToTargetTail = 0;
   echoPending = false;
   echoedCarriageReturnPendingLf = false;
+  suppressNextTargetLf = false;
   lastTargetReceiveMicros = micros();
   Serial.print(F("\x1b[H\x1b[J"));
   Serial.print(F("\x1b[1;36mSerial Monitor\x1b[0m\r\n"));
@@ -108,10 +123,23 @@ void startSerialMonitorMode(bool convertToUppercase)
   {
     Serial.print(F("Uppercase conversion: a-z -> A-Z\r\n"));
   }
+  Serial.print(F("Implicit LF in every CR: "));
+  Serial.print(implicitLfInEveryCr ? F("ON\r\n") : F("OFF\r\n"));
   Serial.print(F("Ctrl+Z returns to clock\r\n"));
   Serial.print(F("Ctrl+R resets 6502\r\n"));
   Serial.print(F("\r\n"));
   serialMonitorMode = true;
+}
+
+bool toggleImplicitLfInEveryCr()
+{
+  implicitLfInEveryCr = !implicitLfInEveryCr;
+  return implicitLfInEveryCr;
+}
+
+bool isImplicitLfInEveryCrEnabled()
+{
+  return implicitLfInEveryCr;
 }
 
 void returnToClockMode()

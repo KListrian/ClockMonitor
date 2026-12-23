@@ -1,6 +1,7 @@
 #include "ConsoleUi.h"
 
 #include "ClockLogic.h"
+#include "SerialBridge.h"
 
 char statusMessage[64] = "Ready";
 bool uiDirty = true;
@@ -41,7 +42,7 @@ void drawUi(const char* input)
 
   // Hide cursor during draw to prevent flickering
   Serial.print(F("\x1b[H\x1b[J\x1b[?25l"));
-  Serial.print(F("\x1b[1;36mClock32u4 and ANSI Console V1.2\x1b[0m\r\n"));
+  Serial.print(F("\x1b[1;36mClock32u4 and ANSI Console V1.3\x1b[0m\r\n"));
   Serial.print(F("\x1b[90m----------------------------------------\x1b[0m\r\n"));
 
   Serial.print(F(" Output  : \x1b[1mPin "));
@@ -72,12 +73,16 @@ void drawUi(const char* input)
   Serial.print(pendingToggles / 2);
   Serial.print(F(" cycle(s)\r\n"));
 
+  Serial.print(F(" LF      : "));
+  Serial.print(isImplicitLfInEveryCrEnabled() ? F("\x1b[1;32mON\x1b[0m (CR -> CR+LF)\r\n") : F("\x1b[1;31mOFF\x1b[0m\r\n"));
+
   Serial.print(F("\x1b[90m----------------------------------------\x1b[0m\r\n"));
   Serial.print(F("\x1b[1mCommands\x1b[0m\r\n"));
   Serial.print(F("  G start    S stop     Enter pulse\r\n"));
   Serial.print(F("  F1000      2.5k       1m\r\n"));
   Serial.print(F("  B10 burst  R4 reset\r\n"));
-  Serial.print(F("  M monitor  M C uppercase  H help\r\n\r\n"));
+  Serial.print(F("  M monitor  M C uppercase\r\n"));
+  Serial.print(F("  LF toggle  H help\r\n\r\n"));
 
   Serial.print(F("\x1b[1;37mStatus:\x1b[0m "));
   Serial.print(statusMessage);
