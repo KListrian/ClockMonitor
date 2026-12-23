@@ -42,7 +42,7 @@ void drawUi(const char* input)
 
   // Hide cursor during draw to prevent flickering
   Serial.print(F("\x1b[H\x1b[J\x1b[?25l"));
-  Serial.print(F("\x1b[1;36mClock32u4 and ANSI Console V1.3\x1b[0m\r\n"));
+  Serial.print(F("\x1b[1;36mClockMonitor V1.3\x1b[0m\r\n"));
   Serial.print(F("\x1b[90m----------------------------------------\x1b[0m\r\n"));
 
   Serial.print(F(" Output  : \x1b[1mPin "));
