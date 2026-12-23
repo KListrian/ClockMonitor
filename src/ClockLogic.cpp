@@ -1,6 +1,6 @@
 #include "ClockLogic.h"
 
-unsigned long frequency = 1000;
+unsigned long frequency = 1000000;
 uint8_t currentPrescalerBits = (1 << CS10);
 uint16_t currentPrescalerValue = 1;
 uint16_t currentCompareValue = 0;
