@@ -35,6 +35,7 @@ Skicka ett kommando följt av Enter:
 | `R<n>` | Håll reset låg i n cykler | `R4` |
 | Enter | Skicka en puls när klockan står still |  |
 | `M` | Öppna seriell monitor | `M` |
+| `M C` | Öppna seriell monitor och konvertera `a-z` till `A-Z` mot målutrustningen | `M C` |
 | `H` | Visa hjälp | `H` |
 
 I seriellt monitorläge används **200000 baud** mot målutrustningen. `Ctrl+Z` återgår till klockkonsolen och `Ctrl+R` skickar en resetsekvens på 10 cykler.
@@ -62,6 +63,10 @@ tills det finns plats igen.
 
 `Ctrl+Z` lämnar monitorläget och återgår till klockkonsolen. `Ctrl+R` skickar
 omedelbart en resetsekvens på 10 cykler till 6502-målutrustningen.
+
+Om monitorläget startas med `M C` konverteras alla små bokstäver från USB till
+versaler innan de skickas till målutrustningen. Data från målutrustningen till
+USB påverkas inte.
 
 ## Källkod
 

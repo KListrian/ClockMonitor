@@ -4,5 +4,5 @@
 
 extern bool serialMonitorMode;
 
-void startSerialMonitorMode();
+void startSerialMonitorMode(bool uppercaseMode = false);
 void runSerialMonitorMode();

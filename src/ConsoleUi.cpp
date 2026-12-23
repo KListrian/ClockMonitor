@@ -77,7 +77,7 @@ void drawUi(const char* input)
   Serial.print(F("  G start    S stop     Enter pulse\r\n"));
   Serial.print(F("  F1000      2.5k       1m\r\n"));
   Serial.print(F("  B10 burst  R4 reset\r\n"));
-  Serial.print(F("  M monitor  H help\r\n\r\n"));
+  Serial.print(F("  M monitor  M C uppercase  H help\r\n\r\n"));
 
   Serial.print(F("\x1b[1;37mStatus:\x1b[0m "));
   Serial.print(statusMessage);

@@ -9,6 +9,7 @@ const unsigned long HALF_DUPLEX_TURNAROUND_US = 200;
 const uint8_t USB_TO_TARGET_BUFFER_SIZE = 64;
 
 bool serialMonitorMode = false;
+static bool uppercaseMode = false;
 
 static char usbToTargetBuffer[USB_TO_TARGET_BUFFER_SIZE];
 static uint8_t usbToTargetHead = 0;
@@ -22,6 +23,11 @@ static bool echoedCarriageReturnPendingLf = false;
 
 static bool queueUsbToTarget(char c)
 {
+  if (uppercaseMode && c >= 'a' && c <= 'z')
+  {
+    c = c - 'a' + 'A';
+  }
+
   uint8_t nextHead = (usbToTargetHead + 1) % USB_TO_TARGET_BUFFER_SIZE;
   if (nextHead == usbToTargetTail)
   {
@@ -85,9 +91,10 @@ static void forwardQueuedUsbToTarget()
   Serial1.flush();
 }
 
-void startSerialMonitorMode()
+void startSerialMonitorMode(bool convertToUppercase)
 {
   Serial1.begin(SERIAL_MONITOR_BAUD);
+  uppercaseMode = convertToUppercase;
   usbToTargetHead = 0;
   usbToTargetTail = 0;
   echoPending = false;
@@ -97,6 +104,10 @@ void startSerialMonitorMode()
   Serial.print(F("\x1b[1;36mSerial Monitor\x1b[0m\r\n"));
   Serial.print(F("\x1b[90m-------------------------------\x1b[0m\r\n"));
   Serial.print(F("USB Serial <-> pins 0(RX)/1(TX)\r\n"));
+  if (uppercaseMode)
+  {
+    Serial.print(F("Uppercase conversion: a-z -> A-Z\r\n"));
+  }
   Serial.print(F("Ctrl+Z returns to clock\r\n"));
   Serial.print(F("Ctrl+R resets 6502\r\n"));
   Serial.print(F("\r\n"));

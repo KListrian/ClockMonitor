@@ -105,10 +105,12 @@ void processCommand(char* buffer)
   }
   else if (buffer[0] == 'M' || buffer[0] == 'm')
   {
-    startSerialMonitorMode();
+    bool convertToUppercase = buffer[1] == ' ' &&
+                              (buffer[2] == 'C' || buffer[2] == 'c');
+    startSerialMonitorMode(convertToUppercase);
   }
   else
   {
-    setStatus("Unknown, try G, S, F1000, B10, R4, M, or H");
+    setStatus("Unknown, try G, S, F1000, B10, R4, M, M C, or H");
   }
 }
