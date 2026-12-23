@@ -35,7 +35,7 @@ Skicka ett kommando följt av Enter:
 | `R<n>` | Håll reset låg i n cykler | `R4` |
 | Enter | Skicka en puls när klockan står still |  |
 | `M` | Öppna seriell monitor | `M` |
-| `M C` | Öppna seriell monitor och konvertera `a-z` till `A-Z` mot målutrustningen | `M C` |
+| `MU` | Öppna seriell monitor och konvertera `a-z` till `A-Z` mot målutrustningen | `MU` |
 | `LF` | Växla firmware-motsvarighet till PuTTY “Implicit LF in every CR” | `LF` |
 | `H` | Visa hjälp | `H` |
 
