@@ -14,17 +14,25 @@ static bool implicitLfInEveryCr = false;
 static bool suppressNextTargetLf = false;
 
 static char usbToTargetBuffer[USB_TO_TARGET_BUFFER_SIZE];
+static bool usbToTargetBackspaceBuffer[USB_TO_TARGET_BUFFER_SIZE];
 static uint8_t usbToTargetHead = 0;
 static uint8_t usbToTargetTail = 0;
 static unsigned long lastTargetReceiveMicros = 0;
 static bool echoPending = false;
 static char expectedEcho = 0;
+static bool suppressBackspaceEcho = false;
 // A terminal Enter is sent to the target as CR. Some targets echo it as
 // CR+LF, so suppress the second CR from the echo.
 static bool echoedCarriageReturnPendingLf = false;
 
 static bool queueUsbToTarget(char c)
 {
+  bool isBackspace = c == '\b' || c == 0x7f;
+  if (isBackspace)
+  {
+    c = '_';
+  }
+
   if (uppercaseMode && c >= 'a' && c <= 'z')
   {
     c = c - 'a' + 'A';
@@ -37,6 +45,7 @@ static bool queueUsbToTarget(char c)
   }
 
   usbToTargetBuffer[usbToTargetHead] = c;
+  usbToTargetBackspaceBuffer[usbToTargetHead] = isBackspace;
   usbToTargetHead = nextHead;
   return true;
 }
@@ -63,6 +72,12 @@ static void forwardTargetToUsb()
     }
 
     echoPending = false;
+
+    if (suppressBackspaceEcho && c == '_')
+    {
+      suppressBackspaceEcho = false;
+      continue;
+    }
 
     if (echoedCarriageReturnPendingLf)
     {
@@ -99,7 +114,9 @@ static void forwardQueuedUsbToTarget()
   // Send one byte, then wait for the UART to be physically idle before
   // allowing the target to take the half-duplex link back.
   expectedEcho = usbToTargetBuffer[usbToTargetTail];
+  bool isBackspace = usbToTargetBackspaceBuffer[usbToTargetTail];
   echoPending = true;
+  suppressBackspaceEcho = isBackspace;
   Serial1.write(expectedEcho);
   usbToTargetTail = (usbToTargetTail + 1) % USB_TO_TARGET_BUFFER_SIZE;
   Serial1.flush();
@@ -112,6 +129,7 @@ void startSerialMonitorMode(bool convertToUppercase)
   usbToTargetHead = 0;
   usbToTargetTail = 0;
   echoPending = false;
+  suppressBackspaceEcho = false;
   echoedCarriageReturnPendingLf = false;
   suppressNextTargetLf = false;
   lastTargetReceiveMicros = micros();
@@ -165,6 +183,11 @@ void runSerialMonitorMode()
       Serial.print(F("Reset 10 cycles sent to 6502 from monitor\r\n"));
       delay(120);
       resetPinForCycles(10);
+    }
+    else if (c == '\b' || c == 0x7f)
+    {
+      Serial.print(F("\b \b"));
+      queueUsbToTarget(c);
     }
     else
     {
